@@ -11,25 +11,15 @@
 
     <nav class="client-navbar">
         <div class="navbar-inner">
-            <a href="/LibreriaElPapelito/app/views/clientes/inicio.php" class="brand">
-    <img src="/el_papelito/public/assets/img/logo_el_papelito.jpeg" alt="Mini Librería El Papelito" class="brand-logo">
+        <a href="/el_papelito/public/cliente/inicio" class="brand">    <img src="/el_papelito/public/assets/img/logo_el_papelito.jpeg" alt="Mini Librería El Papelito" class="brand-logo">
     <span>El Papelito</span>
 </a>
-            <div class="nav-links">
-                <?php
-                $paginaActual = basename($_SERVER['PHP_SELF']);
-                ?>
-                <a href="/LibreriaElPapelito/app/views/clientes/inicio.php" 
-                   class="<?= $paginaActual === 'inicio.php' ? 'active' : '' ?>">Inicio</a>
-                <a href="/LibreriaElPapelito/app/views/clientes/productos.php" 
-                   class="<?= $paginaActual === 'productos.php' ? 'active' : '' ?>">Productos</a>
-                <a href="/LibreriaElPapelito/app/views/clientes/historial.php" 
-                   class="<?= $paginaActual === 'historial.php' ? 'active' : '' ?>">Historial</a>
-                <a href="/LibreriaElPapelito/app/views/clientes/reservas.php" 
-                   class="nav-btn-reserva <?= $paginaActual === 'reservas.php' ? 'active' : '' ?>">
-                    Reservas <span class="badge-count">2</span>
-                </a>
-            </div>
+      <div class="nav-links">
+    <a href="/el_papelito/public/cliente/inicio">Inicio</a>
+    <a href="/el_papelito/public/cliente/productos">Productos</a>
+    <a href="/el_papelito/public/cliente/historial">Historial</a>
+    <a href="/el_papelito/public/cliente/reservas" class="nav-btn-reserva">Reservas</a>
+</div>
         </div>
     </nav>
 

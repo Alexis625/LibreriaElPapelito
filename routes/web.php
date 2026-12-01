@@ -834,7 +834,37 @@ switch ($ruta) {
 
         break;
 
+        
+    // =========================================
+    // HISTORIAL DE RESERVACIONES DEL CLIENTE
+    // =========================================
 
+    case '/cliente/historial':
+
+        $controlador = new ReservacionClienteController($conexion);
+        $controlador->historial();
+
+        break;
+
+
+    // Detalle de una reservación del cliente
+    case '/cliente/historial/detalle':
+
+        $controlador = new ReservacionClienteController($conexion);
+        $controlador->detalleHistorial();
+
+        break;
+        // HISTORIAL DE RESERVACIONES DEL CLIENTE
+
+case '/cliente/historial':
+    $controlador = new ReservacionClienteController($conexion);
+    $controlador->historial();
+    break;
+
+case '/cliente/historial/detalle':
+    $controlador = new ReservacionClienteController($conexion);
+    $controlador->detalleHistorial();
+    break;
     // =========================================
     // RESERVAS DEL CLIENTE
     // =========================================

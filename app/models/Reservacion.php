@@ -942,4 +942,128 @@ foreach ($productosValidados as $producto) {
             return ['exito' => false, 'mensaje' => $e->getMessage()];
         }
     }
+        // =====================================
+    // HISTORIAL DE RESERVACIONES DEL CLIENTE
+    // =====================================
+
+    public function listarReservacionesPorCliente($idCliente)
+    {
+        $sql = "SELECT
+                    r.id_reserva,
+                    r.fecha_reserva,
+                    r.fecha_limite_retiro,
+                    r.estado,
+                    r.observaciones,
+                    COUNT(dr.id_detalle_reserva) AS cantidad_productos,
+                    COALESCE(SUM(dr.cantidad), 0) AS unidades,
+                    COALESCE(SUM(dr.cantidad * p.precio_venta), 0) AS total
+                FROM reservas r
+                LEFT JOIN detalle_reserva dr
+                    ON r.id_reserva = dr.id_reserva
+                LEFT JOIN productos p
+                    ON dr.id_producto = p.id_producto
+                WHERE r.id_cliente = :id_cliente
+                GROUP BY
+                    r.id_reserva,
+                    r.fecha_reserva,
+                    r.fecha_limite_retiro,
+                    r.estado,
+                    r.observaciones
+                ORDER BY r.fecha_reserva DESC, r.id_reserva DESC";
+
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->execute([
+            ':id_cliente' => $idCliente
+        ]);
+
+        $reservaciones = $consulta->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($reservaciones as &$reservacion) {
+            $datos = $this->separarDatosObservacion(
+                $reservacion['observaciones'] ?? null
+            );
+
+            $reservacion['observaciones'] = $datos['observaciones'];
+        }
+
+        unset($reservacion);
+
+        return $reservaciones;
+    }
+
+
+    // =====================================
+    // OBTENER UNA RESERVACION DEL CLIENTE
+    // =====================================
+
+    public function obtenerReservacionCliente($idReserva, $idCliente)
+    {
+        $sql = "SELECT
+                    r.id_reserva,
+                    r.fecha_reserva,
+                    r.fecha_limite_retiro,
+                    r.estado,
+                    r.observaciones,
+                    c.nombre_completo
+                FROM reservas r
+                INNER JOIN clientes c
+                    ON r.id_cliente = c.id_cliente
+                WHERE r.id_reserva = :id_reserva
+                  AND r.id_cliente = :id_cliente
+                LIMIT 1";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            ':id_reserva' => $idReserva,
+            ':id_cliente' => $idCliente
+        ]);
+
+        $reservacion = $consulta->fetch(PDO::FETCH_ASSOC);
+
+        if ($reservacion) {
+            $datos = $this->separarDatosObservacion(
+                $reservacion['observaciones'] ?? null
+            );
+
+            $reservacion['observaciones'] = $datos['observaciones'];
+        }
+
+        return $reservacion;
+    }
+
+
+    // =====================================
+    // DETALLES DE UNA RESERVACION DEL CLIENTE
+    // =====================================
+
+    public function obtenerDetallesReservacionCliente($idReserva, $idCliente)
+    {
+        $sql = "SELECT
+                    dr.id_detalle_reserva,
+                    dr.id_producto,
+                    p.codigo,
+                    p.nombre,
+                    p.precio_venta,
+                    dr.cantidad,
+                    (dr.cantidad * p.precio_venta) AS subtotal
+                FROM detalle_reserva dr
+                INNER JOIN productos p
+                    ON dr.id_producto = p.id_producto
+                INNER JOIN reservas r
+                    ON dr.id_reserva = r.id_reserva
+                WHERE r.id_reserva = :id_reserva
+                  AND r.id_cliente = :id_cliente
+                ORDER BY p.nombre ASC";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            ':id_reserva' => $idReserva,
+            ':id_cliente' => $idCliente
+        ]);
+
+        return $consulta->fetchAll(PDO::FETCH_ASSOC);
+    }
+    
 }

@@ -213,4 +213,67 @@ public function actualizarCarrito()
 
         $this->redirigirCarrito();
     }
+        // =====================================
+    // HISTORIAL DE RESERVACIONES
+    // =====================================
+
+    public function historial()
+    {
+        $this->verificarCliente();
+
+        $idCliente = (int) $_SESSION['cliente']['id_cliente'];
+
+        $reservaciones = $this->modelo->listarReservacionesPorCliente(
+            $idCliente
+        );
+
+        require __DIR__ . '/../views/clientes/historial.php';
+    }
+
+
+    // =====================================
+    // DETALLE DE UNA RESERVACION DEL CLIENTE
+    // =====================================
+
+    public function detalleHistorial()
+    {
+        $this->verificarCliente();
+
+        $idCliente = (int) $_SESSION['cliente']['id_cliente'];
+        $idReserva = filter_var(
+            $_GET['id'] ?? 0,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$idReserva || $idReserva <= 0) {
+            header('Location: /el_papelito/public/cliente/historial');
+            exit;
+        }
+
+        // Primero verificamos que la reservación pertenezca al cliente.
+        $reservacion = $this->modelo->obtenerReservacionCliente(
+            $idReserva,
+            $idCliente
+        );
+
+        if (!$reservacion) {
+            http_response_code(404);
+            $mensajeError = 'No se encontró esa reservación.';
+            require __DIR__ . '/../views/clientes/error_historial.php';
+            exit;
+        }
+
+        $detalles = $this->modelo->obtenerDetallesReservacionCliente(
+            $idReserva,
+            $idCliente
+        );
+
+        $total = 0;
+
+        foreach ($detalles as $detalle) {
+            $total += (float) $detalle['subtotal'];
+        }
+
+        require __DIR__ . '/../views/clientes/detalle_historial.php';
+    }
 }
