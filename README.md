@@ -17,10 +17,10 @@ El sistema reúne herramientas para administrar las operaciones principales de u
 - 
 Funcionalidades y módulos
 - Autenticación: inicio y cierre de sesión.
+- Inventario: ajustes y registro de movimientos.
 - Panel principal: acceso al dashboard administrativo.
 - Productos: registro, edición, consulta y cambio de estado de productos.
 - Categorías: consulta, creación y eliminación de categorías.
-- Inventario: ajustes y registro de movimientos.
 - Proveedores: administración de proveedores.
 - Compras: registro y consulta de compras.
 - Ventas: registro y consulta de ventas.
