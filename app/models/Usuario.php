@@ -1,4 +1,3 @@
-
 <?php
 
 class Usuario
@@ -10,9 +9,6 @@ class Usuario
         $this->conexion = $conexion;
     }
 
-    // ==========================================
-    // INICIO DE SESIÓN
-    // ==========================================
 
     // Buscar un usuario por su nombre de usuario
     public function buscarPorUsuario($nombreUsuario)
@@ -40,10 +36,6 @@ class Usuario
         return $consulta->fetch(PDO::FETCH_ASSOC);
     }
 
-
-    // ==========================================
-    // ADMINISTRACIÓN DE USUARIOS
-    // ==========================================
 
     // Listar y buscar usuarios según su estado
     public function listarUsuarios($estado = null, $busqueda = '')
@@ -118,9 +110,6 @@ class Usuario
     }
 
 
-    // ==========================================
-    // REGISTRAR USUARIO
-    // ==========================================
 
     public function registrarUsuario($datos)
     {
@@ -170,9 +159,6 @@ class Usuario
     }
 
 
-    // ==========================================
-    // OBTENER USUARIO
-    // ==========================================
 
     public function obtenerUsuario($idUsuario)
     {
@@ -197,10 +183,6 @@ class Usuario
         return $consulta->fetch(PDO::FETCH_ASSOC);
     }
 
-
-    // ==========================================
-    // ACTUALIZAR USUARIO
-    // ==========================================
 
     public function actualizarUsuario($idUsuario, $datos)
     {
@@ -255,9 +237,6 @@ class Usuario
     }
 
 
-    // ==========================================
-    // ACTIVAR O DESACTIVAR USUARIO
-    // ==========================================
 
     public function cambiarEstado($idUsuario, $estado)
     {
@@ -274,9 +253,6 @@ class Usuario
     }
 
 
-    // ==========================================
-    // COMPROBAR DATOS DUPLICADOS
-    // ==========================================
 
     // Comprobar si el nombre de usuario ya existe
     public function existeNombreUsuario($nombreUsuario, $idExcluir = null)

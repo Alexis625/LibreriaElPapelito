@@ -1,4 +1,3 @@
-
 <?php
 
 class Reservacion
@@ -10,9 +9,6 @@ class Reservacion
         $this->conexion = $conexion;
     }
 
-    // =====================================
-    // LISTAR RESERVACIONES
-    // =====================================
 
     public function listarReservaciones(
         $busqueda = '',
@@ -48,12 +44,14 @@ class Reservacion
             ':busqueda' => "%{$busqueda}%"
         ];
 
-        if (in_array($estado, [
-            'PENDIENTE',
-            'CONFIRMADA',
-            'ENTREGADA',
-            'CANCELADA'
-        ], true)) {
+        if (
+            in_array($estado, [
+                'PENDIENTE',
+                'CONFIRMADA',
+                'ENTREGADA',
+                'CANCELADA'
+            ], true)
+        ) {
             $sql .= " AND r.estado = :estado";
             $parametros[':estado'] = $estado;
         }
@@ -100,9 +98,6 @@ class Reservacion
         return $reservaciones;
     }
 
-    // =====================================
-    // CONTAR RESERVACIONES
-    // =====================================
 
     public function contarReservaciones(
         $busqueda = '',
@@ -124,12 +119,14 @@ class Reservacion
             ':busqueda' => "%{$busqueda}%"
         ];
 
-        if (in_array($estado, [
-            'PENDIENTE',
-            'CONFIRMADA',
-            'ENTREGADA',
-            'CANCELADA'
-        ], true)) {
+        if (
+            in_array($estado, [
+                'PENDIENTE',
+                'CONFIRMADA',
+                'ENTREGADA',
+                'CANCELADA'
+            ], true)
+        ) {
             $sql .= " AND r.estado = :estado";
             $parametros[':estado'] = $estado;
         }
@@ -150,9 +147,6 @@ class Reservacion
         return (int) $consulta->fetchColumn();
     }
 
-    // =====================================
-    // OBTENER INFORMACION DE UNA RESERVACION
-    // =====================================
 
     public function obtenerReservacion($idReserva)
     {
@@ -193,9 +187,6 @@ class Reservacion
         return $reservacion;
     }
 
-    // =====================================
-    // SEPARAR DATOS GUARDADOS EN OBSERVACIONES
-    // =====================================
 
     private function separarDatosObservacion($valor)
     {
@@ -227,9 +218,6 @@ class Reservacion
         ];
     }
 
-    // =====================================
-    // OBTENER PRODUCTOS DE UNA RESERVACION
-    // =====================================
 
     public function obtenerDetallesReservacion($idReserva)
     {
@@ -256,9 +244,6 @@ class Reservacion
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // =====================================
-    // LISTAR CLIENTES ACTIVOS
-    // =====================================
 
     public function listarClientes()
     {
@@ -277,9 +262,6 @@ class Reservacion
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // =====================================
-    // LISTAR PRODUCTOS ACTIVOS
-    // =====================================
 
     public function listarProductos()
     {
@@ -299,9 +281,6 @@ class Reservacion
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // =====================================
-    // FUNCIONES AUXILIARES DE INVENTARIO Y VENTAS
-    // =====================================
 
     private function prepararDatosObservacion($valor)
     {
@@ -315,7 +294,6 @@ class Reservacion
 
         $datos = json_decode($valor, true);
 
-        // Las reservaciones antiguas pueden tener texto plano.
         if (!is_array($datos)) {
             return [
                 'registrado_por' => 'No disponible',
@@ -391,117 +369,113 @@ class Reservacion
     }
 
 
-// =====================================
-// REGISTRAR SOLICITUD DESDE CLIENTE
-// =====================================
-
-public function registrarSolicitudCliente(
-    $idCliente,
-    $nombreCliente,
-    $productos,
-    $cantidades,
-    $fechaLimite = '',
-    $observaciones = ''
-) {
-    try {
-        if (
-            !filter_var($idCliente, FILTER_VALIDATE_INT) ||
-            trim($nombreCliente) === '' ||
-            !is_array($productos) ||
-            !is_array($cantidades) ||
-            empty($productos) ||
-            count($productos) !== count($cantidades)
-        ) {
-            throw new Exception('Los datos de la reservación no son válidos.');
-        }
-
-        $productos = array_values($productos);
-        $cantidades = array_values($cantidades);
-
-        if (count(array_unique(array_map('strval', $productos))) !== count($productos)) {
-            throw new Exception('Hay productos repetidos en la solicitud.');
-        }
-
-        if ($fechaLimite !== '') {
-            $fecha = DateTime::createFromFormat('Y-m-d', $fechaLimite);
-
-            if (!$fecha || $fecha->format('Y-m-d') !== $fechaLimite) {
-                throw new Exception('La fecha de retiro no es válida.');
+    public function registrarSolicitudCliente(
+        $idCliente,
+        $nombreCliente,
+        $productos,
+        $cantidades,
+        $fechaLimite = '',
+        $observaciones = ''
+    ) {
+        try {
+            if (
+                !filter_var($idCliente, FILTER_VALIDATE_INT) ||
+                trim($nombreCliente) === '' ||
+                !is_array($productos) ||
+                !is_array($cantidades) ||
+                empty($productos) ||
+                count($productos) !== count($cantidades)
+            ) {
+                throw new Exception('Los datos de la reservación no son válidos.');
             }
-        }
 
-        $this->conexion->beginTransaction();
+            $productos = array_values($productos);
+            $cantidades = array_values($cantidades);
 
-        $consultaCliente = $this->conexion->prepare(
-            "SELECT id_cliente
+            if (count(array_unique(array_map('strval', $productos))) !== count($productos)) {
+                throw new Exception('Hay productos repetidos en la solicitud.');
+            }
+
+            if ($fechaLimite !== '') {
+                $fecha = DateTime::createFromFormat('Y-m-d', $fechaLimite);
+
+                if (!$fecha || $fecha->format('Y-m-d') !== $fechaLimite) {
+                    throw new Exception('La fecha de retiro no es válida.');
+                }
+            }
+
+            $this->conexion->beginTransaction();
+
+            $consultaCliente = $this->conexion->prepare(
+                "SELECT id_cliente
              FROM clientes
              WHERE id_cliente = :id AND activo = 1
              FOR UPDATE"
-        );
+            );
 
-        $consultaCliente->execute([':id' => $idCliente]);
+            $consultaCliente->execute([':id' => $idCliente]);
 
-        if (!$consultaCliente->fetch(PDO::FETCH_ASSOC)) {
-            throw new Exception('La cuenta del cliente no está activa.');
-        }
+            if (!$consultaCliente->fetch(PDO::FETCH_ASSOC)) {
+                throw new Exception('La cuenta del cliente no está activa.');
+            }
 
-        $consultaProducto = $this->conexion->prepare(
-            "SELECT id_producto, nombre, existencia
+            $consultaProducto = $this->conexion->prepare(
+                "SELECT id_producto, nombre, existencia
              FROM productos
              WHERE id_producto = :id AND activo = 1
              FOR UPDATE"
-        );
-
-        $productosValidados = [];
-
-        foreach ($productos as $indice => $idProducto) {
-            $cantidad = filter_var(
-                $cantidades[$indice],
-                FILTER_VALIDATE_INT
             );
 
-            if (
-                !filter_var($idProducto, FILTER_VALIDATE_INT) ||
-                $cantidad === false ||
-                $cantidad <= 0
-            ) {
-                throw new Exception('Uno de los productos o cantidades no es válido.');
-            }
+            $productosValidados = [];
 
-            $consultaProducto->execute([':id' => $idProducto]);
-            $producto = $consultaProducto->fetch(PDO::FETCH_ASSOC);
-
-            if (!$producto) {
-                throw new Exception('Uno de los productos ya no está disponible.');
-            }
-
-            if ((int)$producto['existencia'] < $cantidad) {
-                throw new Exception(
-                    'No hay suficientes existencias de ' . $producto['nombre'] .
-                    '. Disponibles: ' . $producto['existencia']
+            foreach ($productos as $indice => $idProducto) {
+                $cantidad = filter_var(
+                    $cantidades[$indice],
+                    FILTER_VALIDATE_INT
                 );
+
+                if (
+                    !filter_var($idProducto, FILTER_VALIDATE_INT) ||
+                    $cantidad === false ||
+                    $cantidad <= 0
+                ) {
+                    throw new Exception('Uno de los productos o cantidades no es válido.');
+                }
+
+                $consultaProducto->execute([':id' => $idProducto]);
+                $producto = $consultaProducto->fetch(PDO::FETCH_ASSOC);
+
+                if (!$producto) {
+                    throw new Exception('Uno de los productos ya no está disponible.');
+                }
+
+                if ((int) $producto['existencia'] < $cantidad) {
+                    throw new Exception(
+                        'No hay suficientes existencias de ' . $producto['nombre'] .
+                        '. Disponibles: ' . $producto['existencia']
+                    );
+                }
+
+                $productosValidados[] = [
+                    'id_producto' => (int) $idProducto,
+                    'cantidad' => $cantidad
+                ];
             }
 
-            $productosValidados[] = [
-                'id_producto' => (int)$idProducto,
-                'cantidad' => $cantidad
+            $datosObservacion = [
+                'registrado_por' => $nombreCliente,
+                'observaciones' => trim($observaciones) !== ''
+                    ? trim($observaciones)
+                    : null,
+                'inventario_descontado' => false
             ];
-        }
 
-        $datosObservacion = [
-            'registrado_por' => $nombreCliente,
-            'observaciones' => trim($observaciones) !== ''
-                ? trim($observaciones)
-                : null,
-            'inventario_descontado' => false
-        ];
+            $observacionesJson = $this->guardarDatosObservacion(
+                $datosObservacion
+            );
 
-        $observacionesJson = $this->guardarDatosObservacion(
-            $datosObservacion
-        );
-
-        $consultaReserva = $this->conexion->prepare(
-            "INSERT INTO reservas (
+            $consultaReserva = $this->conexion->prepare(
+                "INSERT INTO reservas (
                 id_cliente,
                 fecha_limite_retiro,
                 estado,
@@ -512,18 +486,18 @@ public function registrarSolicitudCliente(
                 'PENDIENTE',
                 :observaciones
             )"
-        );
+            );
 
-        $consultaReserva->execute([
-            ':cliente' => $idCliente,
-            ':fecha' => $fechaLimite !== '' ? $fechaLimite : null,
-            ':observaciones' => $observacionesJson
-        ]);
+            $consultaReserva->execute([
+                ':cliente' => $idCliente,
+                ':fecha' => $fechaLimite !== '' ? $fechaLimite : null,
+                ':observaciones' => $observacionesJson
+            ]);
 
-        $idReserva = $this->conexion->lastInsertId();
+            $idReserva = $this->conexion->lastInsertId();
 
-        $consultaDetalle = $this->conexion->prepare(
-            "INSERT INTO detalle_reserva (
+            $consultaDetalle = $this->conexion->prepare(
+                "INSERT INTO detalle_reserva (
                 id_reserva,
                 id_producto,
                 cantidad
@@ -532,42 +506,39 @@ public function registrarSolicitudCliente(
                 :producto,
                 :cantidad
             )"
-        );
+            );
 
-        foreach ($productosValidados as $producto) {
-            $consultaDetalle->execute([
-                ':reserva' => $idReserva,
-                ':producto' => $producto['id_producto'],
-                ':cantidad' => $producto['cantidad']
-            ]);
+            foreach ($productosValidados as $producto) {
+                $consultaDetalle->execute([
+                    ':reserva' => $idReserva,
+                    ':producto' => $producto['id_producto'],
+                    ':cantidad' => $producto['cantidad']
+                ]);
+            }
+
+            // Importante: aquí NO se descuenta inventario.
+            $this->conexion->commit();
+
+            return [
+                'exito' => true,
+                'mensaje' => 'Tu solicitud fue enviada correctamente.',
+                'id_reserva' => $idReserva
+            ];
+
+        } catch (Exception $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+
+            return [
+                'exito' => false,
+                'mensaje' => $e->getMessage()
+            ];
         }
-
-        // Importante: aquí NO se descuenta inventario.
-        $this->conexion->commit();
-
-        return [
-            'exito' => true,
-            'mensaje' => 'Tu solicitud fue enviada correctamente.',
-            'id_reserva' => $idReserva
-        ];
-
-    } catch (Exception $e) {
-        if ($this->conexion->inTransaction()) {
-            $this->conexion->rollBack();
-        }
-
-        return [
-            'exito' => false,
-            'mensaje' => $e->getMessage()
-        ];
     }
-}
 
 
 
-    // =====================================
-    // REGISTRAR RESERVACION
-    // =====================================
 
     public function registrarReservacion(
         $registradoPor,
@@ -678,14 +649,14 @@ public function registrarSolicitudCliente(
             );
 
 
-foreach ($productosValidados as $producto) {
+            foreach ($productosValidados as $producto) {
 
-    $consultaDetalle->execute([
-        ':reserva' => $idReserva,
-        ':producto' => $producto['id_producto'],
-        ':cantidad' => $producto['cantidad']
-    ]);
-}
+                $consultaDetalle->execute([
+                    ':reserva' => $idReserva,
+                    ':producto' => $producto['id_producto'],
+                    ':cantidad' => $producto['cantidad']
+                ]);
+            }
 
 
             $this->conexion->commit();
@@ -703,9 +674,6 @@ foreach ($productosValidados as $producto) {
         }
     }
 
-    // =====================================
-    // ACTUALIZAR ESTADO DE RESERVACION
-    // =====================================
 
     public function actualizarEstado($idReserva, $estado, $idUsuario)
     {
@@ -747,8 +715,8 @@ foreach ($productosValidados as $producto) {
             if (!in_array($estado, $transiciones[$estadoActual] ?? [], true)) {
                 throw new Exception(
                     $estadoActual === 'ENTREGADA'
-                        ? 'Una reservación entregada no puede modificarse.'
-                        : 'No está permitido cambiar de ' . $estadoActual . ' a ' . $estado . '.'
+                    ? 'Una reservación entregada no puede modificarse.'
+                    : 'No está permitido cambiar de ' . $estadoActual . ' a ' . $estado . '.'
                 );
             }
 
@@ -774,7 +742,7 @@ foreach ($productosValidados as $producto) {
                 "UPDATE productos SET existencia = :nueva WHERE id_producto = :id"
             );
 
-          
+
             // DEVOLVER INVENTARIO:
             // Al cancelar una reserva descontada o volver de CONFIRMADA a PENDIENTE.
             $debeDevolverInventario =
@@ -785,8 +753,8 @@ foreach ($productosValidados as $producto) {
 
                 foreach ($detalles as $detalle) {
 
-                    $anterior = (int)$detalle['existencia'];
-                    $cantidad = (int)$detalle['cantidad'];
+                    $anterior = (int) $detalle['existencia'];
+                    $cantidad = (int) $detalle['cantidad'];
                     $nueva = $anterior + $cantidad;
 
                     $consultaStock->execute([
@@ -810,7 +778,6 @@ foreach ($productosValidados as $producto) {
             }
 
 
-            // CONFIRMAR:
             // Descontar inventario únicamente si todavía no se había descontado.
             // Esto también contempla CANCELADA -> CONFIRMADA.
             if ($estado === 'CONFIRMADA' && !$inventarioDescontado) {
@@ -818,7 +785,7 @@ foreach ($productosValidados as $producto) {
                 // Primero comprobar todos los productos.
                 foreach ($detalles as $detalle) {
 
-                    if ((int)$detalle['existencia'] < (int)$detalle['cantidad']) {
+                    if ((int) $detalle['existencia'] < (int) $detalle['cantidad']) {
 
                         throw new Exception(
                             'No hay existencias suficientes para confirmar: ' .
@@ -832,8 +799,8 @@ foreach ($productosValidados as $producto) {
                 // Después descontar el inventario.
                 foreach ($detalles as $detalle) {
 
-                    $anterior = (int)$detalle['existencia'];
-                    $cantidad = (int)$detalle['cantidad'];
+                    $anterior = (int) $detalle['existencia'];
+                    $cantidad = (int) $detalle['cantidad'];
                     $nueva = $anterior - $cantidad;
 
                     $consultaStock->execute([
@@ -878,9 +845,14 @@ foreach ($productosValidados as $producto) {
                             ':id' => $detalle['id_producto']
                         ]);
                         $this->registrarMovimiento(
-                            $detalle['id_producto'], $idUsuario, 'SALIDA_VENTA',
-                            $cantidad, $anterior, $nueva,
-                            'RESERVA #' . $idReserva, 'Salida al entregar reservación antigua'
+                            $detalle['id_producto'],
+                            $idUsuario,
+                            'SALIDA_VENTA',
+                            $cantidad,
+                            $anterior,
+                            $nueva,
+                            'RESERVA #' . $idReserva,
+                            'Salida al entregar reservación antigua'
                         );
                     }
                     $inventarioDescontado = true;
@@ -942,9 +914,7 @@ foreach ($productosValidados as $producto) {
             return ['exito' => false, 'mensaje' => $e->getMessage()];
         }
     }
-        // =====================================
-    // HISTORIAL DE RESERVACIONES DEL CLIENTE
-    // =====================================
+
 
     public function listarReservacionesPorCliente($idCliente)
     {
@@ -1065,5 +1035,5 @@ foreach ($productosValidados as $producto) {
 
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
-    
+
 }

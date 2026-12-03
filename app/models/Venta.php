@@ -1,4 +1,3 @@
-
 <?php
 
 class Venta
@@ -10,9 +9,6 @@ class Venta
         $this->conexion = $conexion;
     }
 
-    // ==========================================
-    // LISTAR VENTAS
-    // ==========================================
 
     public function listarVentas(
         $busqueda = '',
@@ -70,8 +66,8 @@ class Venta
                     c.nombre_completo,
                     u.nombre_completo
                   ORDER BY v.fecha_venta DESC
-                  LIMIT " . max(1, (int)$limite) . "
-                  OFFSET " . max(0, (int)$offset);
+                  LIMIT " . max(1, (int) $limite) . "
+                  OFFSET " . max(0, (int) $offset);
 
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute($parametros);
@@ -79,9 +75,6 @@ class Venta
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // ==========================================
-    // CONTAR VENTAS
-    // ==========================================
 
     public function contarVentas(
         $busqueda = '',
@@ -123,12 +116,9 @@ class Venta
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute($parametros);
 
-        return (int)$consulta->fetchColumn();
+        return (int) $consulta->fetchColumn();
     }
 
-    // ==========================================
-    // OBTENER INFORMACIÓN DE UNA VENTA
-    // ==========================================
 
     public function obtenerVenta($idVenta)
     {
@@ -168,9 +158,6 @@ class Venta
         return $consulta->fetch(PDO::FETCH_ASSOC);
     }
 
-    // ==========================================
-    // OBTENER DETALLES DE UNA VENTA
-    // ==========================================
 
     public function obtenerDetallesVenta($idVenta)
     {
@@ -196,9 +183,6 @@ class Venta
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // ==========================================
-    // LISTAR PRODUCTOS ACTIVOS
-    // ==========================================
 
     public function listarProductos()
     {
@@ -220,9 +204,6 @@ class Venta
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // ==========================================
-    // LISTAR CLIENTES ACTIVOS
-    // ==========================================
 
     public function listarClientes()
     {
@@ -239,10 +220,6 @@ class Venta
 
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
-
-    // ==========================================
-    // REGISTRAR VENTA
-    // ==========================================
 
     public function registrarVenta(
         $idCliente,
@@ -432,7 +409,7 @@ class Venta
                     );
                 }
 
-                $existenciaAnterior = (int)$producto['existencia'];
+                $existenciaAnterior = (int) $producto['existencia'];
 
                 if ($existenciaAnterior < $cantidad) {
                     throw new Exception(
@@ -441,8 +418,8 @@ class Venta
                     );
                 }
 
-                $precio = (float)$producto['precio_venta'];
-                $costo = (float)$producto['precio_compra'];
+                $precio = (float) $producto['precio_venta'];
+                $costo = (float) $producto['precio_compra'];
 
                 $existenciaNueva = $existenciaAnterior - $cantidad;
 
@@ -495,9 +472,6 @@ class Venta
         }
     }
 
-    // ==========================================
-    // ANULAR VENTA Y DEVOLVER EXISTENCIAS
-    // ==========================================
 
     public function anularVenta($idVenta, $idUsuario)
     {
@@ -589,8 +563,8 @@ class Venta
 
             foreach ($detalles as $detalle) {
 
-                $idProducto = (int)$detalle['id_producto'];
-                $cantidad = (int)$detalle['cantidad'];
+                $idProducto = (int) $detalle['id_producto'];
+                $cantidad = (int) $detalle['cantidad'];
 
                 $consultaProducto->execute([
                     ':id' => $idProducto
@@ -604,7 +578,7 @@ class Venta
                     );
                 }
 
-                $existenciaAnterior = (int)$producto['existencia'];
+                $existenciaAnterior = (int) $producto['existencia'];
                 $existenciaNueva = $existenciaAnterior + $cantidad;
 
                 $consultaActualizar->execute([
